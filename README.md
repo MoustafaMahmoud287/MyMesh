@@ -1,37 +1,80 @@
 # MyMesh
 
-**MyMesh** is a high-performance, template-based C++ library for 3D mesh processing. Developed as a research-oriented project, it implements core geometric data structures and algorithms described in the *Polygon Mesh Processing* curriculum.
+**MyMesh** is a C++17 / CUDA library for 3D mesh processing and sparse geometric computation. Built around a half-edge mesh representation, it pairs topological queries with a CPU/GPU compute engine powered by **Eigen** and **CUDA / cuSPARSE**.
 
-## 🛠 Technical Foundation
-Unlike simple face-vertex lists, **MyMesh** is built for complex topological queries and research-grade geometric computing.
+## Current Modules
 
-* **Half-Edge Data Structure:** Optimized for constant-time neighborhood traversals, including one-ring iterations, boundary detection, and vertex-face adjacency.
-* **Modern C++ Architecture:** Leverages **C++17** standards, utilizing smart pointers for robust memory management and templates for scalar type flexibility (supporting both `float` and `double` precision).
-* **High-Performance Design:** Focused on memory efficiency and cache-friendly mesh traversals to handle complex manifold geometries.
+- **Core (`include/MyMesh/Core`, `src/MyMesh/Core`)**
+  - Half-edge mesh data structure (`mesh.h`, `mesh.tpp`, `MeshInternals.h`)
+  - Base types: handles, points, and utilities
+  - Circulators (vertex, face, half-edge, vertex-to-face, face-to-half-edge, face-to-vertex)
+  - Global iterators and mesh properties
+- **Hardware (`include/MyMesh/Hardware`, `src/MyMesh/Hardware`)**
+  - `HardwareProfiler` for hardware profiling and routing decisions
+- **Math & Compute Engine (`include/MyMesh/Math`, `src/MyMesh/Math`)**
+  - `ComputeEngine` coordinating CPU and GPU execution
+  - CPU backend: `CPUBasicMathSolver` (Eigen) and `CPUTopologyCache`
+  - GPU backend: `GPUBasicMathSolver` and `GPUMemoryManager` (`CudaMemoryArena`) using CUDA and cuSPARSE
+  - Geometry utilities: `DiscreteGeometryBuilder` and `GeometryMath`
+- **Tests (`tests/`)**
+  - Unit tests: `testing_example`, `cpu_solver_test`, `gpu_solver_test`, `compute_engine_test`, `profiler_test`
+  - Stress test: `cpu_vs_gpu_test`
 
-## 🚀 Current Implementation Status
-This library is under active development, focusing on the fundamental building blocks of mesh analysis:
+## Project Structure
 
-- [x] **Core Connectivity:** Manifold mesh representation using a robust Half-Edge structure.
-- [x] **Adjacency Queries:** Efficient iterators for vertex-to-edge, edge-to-face, and face-to-face navigation.
-- [/] **I/O System (In Progress):** Custom `.obj` file parser and exporter is currently under development to ensure robust handling of large datasets.
-- [ ] **Upcoming:** Laplacian Smoothing and Differential Geometry operators (Mean/Gaussian curvature).
+```text
+MyMesh/
+├── include/MyMesh/        # Public headers and .tpp template implementations
+├── src/MyMesh/            # C++ and CUDA library sources
+├── tests/
+│   ├── Units/             # Unit tests registered with CTest
+│   └── Stress/            # CPU vs GPU fuzz stress test
+├── third_party/eigen/     # Vendored Eigen headers
+├── CMakeLists.txt
+└── tests/CMakeLists.txt
+```
 
-## 📂 Project Structure
-The repository is organized following professional C++ project standards:
+## Prerequisites
 
-* `include/`: Public API headers and `.tpp` template implementation files.
-* `src/`: Core library logic and non-template utilities.
-* `examples/`: Demonstration programs showing how to query and manipulate a manifold mesh.
+- **C++17** compatible compiler (e.g., MSVC / Visual Studio 2022)
+- **CMake** 3.24 or newer
+- **CUDA Toolkit** (with `cudart` and `cusparse`)
+- **Eigen** (included under `third_party/eigen`)
 
-## ⚙️ Building the Project
-The library is designed to be build-system agnostic, with primary development performed in **Microsoft Visual Studio 2022**.
+## Building with CMake
 
-### Prerequisites
-* C++17 compatible compiler (MSVC, GCC, or Clang).
+From the repository root:
 
-### Setup in Visual Studio
-1. Clone the repository.
-2. Add the `include/` directory to your project's **Additional Include Directories**.
-3. Set the C++ Language Standard to **ISO C++17**.
-4. Include `MyMesh.h` in your source files to begin processing.
+```powershell
+cmake -S . -B build
+cmake --build build --config Debug
+```
+
+Use `--config Release` for a release build (recommended before running the stress test).
+
+To build the library without tests:
+
+```powershell
+cmake -S . -B build -DMYMESH_BUILD_TESTS=OFF
+cmake --build build --config Release
+```
+
+## Running Tests
+
+Run all unit tests with CTest:
+
+```powershell
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+To run a single unit test directly:
+
+```powershell
+.\build\tests\Debug\compute_engine_test.exe
+```
+
+`cpu_vs_gpu_test` runs an infinite fuzz loop, so it is not registered with CTest. Run it manually and stop with `Ctrl+C`:
+
+```powershell
+.\build\tests\Debug\cpu_vs_gpu_test.exe
+```

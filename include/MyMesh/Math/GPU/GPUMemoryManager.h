@@ -36,7 +36,7 @@ namespace MyMesh {
             CudaMemoryPool  m_memory_pool;
             size_t m_block_size_bytes;
             CudaMatrixCache m_matrix_cache;
-            CacheManeger m_lru_block_timeline;
+            CacheManager m_lru_block_timeline;
             BlocksStack m_free_persistent_blocks;
             BlocksStack m_free_temp_blocks;
 

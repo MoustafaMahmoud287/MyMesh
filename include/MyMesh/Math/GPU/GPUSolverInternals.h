@@ -87,7 +87,7 @@ namespace MyMesh {
 
         using CudaMemoryPool = std::vector<CudaMemoryBlock>;
         using CudaMatrixCache = std::unordered_map<CacheKey, int, CacheKeyHash>;
-        using CacheManeger = std::list<CacheKey>;
+        using CacheManager = std::list<CacheKey>;
         using BlocksStack = std::vector<int>;
         using BlockCounterType = int;
 

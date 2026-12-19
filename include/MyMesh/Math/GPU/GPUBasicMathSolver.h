@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GPUMemoryManger.h"
+#include "GPUMemoryManager.h"
 
     namespace MyMesh{
         namespace MathInternal {

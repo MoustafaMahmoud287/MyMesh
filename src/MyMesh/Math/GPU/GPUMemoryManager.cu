@@ -1,5 +1,5 @@
 
-#include <MyMesh/Math/GPU/GPUMemoryManger.h>
+#include <MyMesh/Math/GPU/GPUMemoryManager.h>
 
 namespace MyMesh {
     namespace MathInternal {

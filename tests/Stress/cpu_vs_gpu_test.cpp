@@ -1,4 +1,4 @@
-﻿#include <iostream>
+#include <iostream>
 #include <vector>
 #include <random>
 #include <cmath>
@@ -7,7 +7,7 @@
 
 #include <MyMesh/Math/CPU/CPUSolverInternals.h>
 #include <MyMesh/Math/CPU/CPUBasicMathSolver.h>
-#include <MyMesh/Math/GPU/GPUMemoryManger.h>
+#include <MyMesh/Math/GPU/GPUMemoryManager.h>
 #include <MyMesh/Math/GPU/GPUBasicMathSolver.h>
 
 using namespace MyMesh;
